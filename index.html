@@ -129,15 +129,27 @@ html.night .hero-bg{filter:brightness(.6) saturate(.8)}
   background:linear-gradient(100deg,rgba(25,10,4,.82) 0%,rgba(40,15,6,.55) 48%,rgba(0,24,55,.18) 100%)}
 html.night .hero-bg::after{background:linear-gradient(100deg,rgba(0,10,25,.85),rgba(0,24,55,.45))}
 .hero-inner{position:relative;z-index:2}
-/* caricamento */
-#loader{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#FAF7F2;transition:opacity .6s ease,visibility .6s}
-#loader.out{opacity:0;visibility:hidden}
-.ld-in{display:flex;flex-direction:column;align-items:center;gap:10px}
-.ld-in img{height:54px;width:auto;opacity:0;animation:ldIn .6s ease .25s forwards}
-.ld-roof{width:96px;height:36px;overflow:visible}
-.ld-roof path{fill:none;stroke:#E1191F;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140;stroke-dashoffset:140;animation:ldRoof .9s cubic-bezier(.6,0,.2,1) forwards}
-@keyframes ldRoof{to{stroke-dashoffset:0}}
-@keyframes ldIn{to{opacity:1}}
+/* caricamento: la porta a vetri dell'agenzia si apre da sola */
+#loader{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
+#loader.gone{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+body:not(.hero-on) .hero-inner{visibility:hidden}
+.gd{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform;transition:transform 1.35s cubic-bezier(.65,0,.25,1)}
+.gd.l{left:0}.gd.r{right:0}
+#loader.open .gd.l{transform:translateX(-100%)}
+#loader.open .gd.r{transform:translateX(100%)}
+.gd .frost{position:absolute;top:0;width:100vw;height:100%;background:#d9cfc4 url("assets/hero.jpg") 58% 60%/cover no-repeat;filter:blur(14px) saturate(.7) brightness(1.12);transform:scale(1.08);transition:transform 1.35s cubic-bezier(.65,0,.25,1)}
+.gd.l .frost{left:0}.gd.r .frost{right:0}
+#loader.open .gd.l .frost{transform:translateX(100%) scale(1.08)}
+#loader.open .gd.r .frost{transform:translateX(-100%) scale(1.08)}
+.gd .tint{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.28) 38%,rgba(255,255,255,.12) 39%,rgba(255,255,255,.3) 62%,rgba(255,255,255,.18) 100%)}
+.gd .fr{position:absolute;inset:0;border:clamp(8px,1.4vw,14px) solid #2b2725;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.gd.l .fr{border-right-width:clamp(5px,.9vw,9px)}.gd.r .fr{border-left-width:clamp(5px,.9vw,9px)}
+.gd .handle{position:absolute;top:50%;width:clamp(7px,1vw,10px);height:clamp(150px,30vh,260px);transform:translateY(-50%);border-radius:6px;background:linear-gradient(90deg,#9a958f,#e9e6e1 45%,#8d8780);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.gd.l .handle{right:clamp(18px,3vw,34px)}.gd.r .handle{left:clamp(18px,3vw,34px)}
+.gd .mark{position:absolute;top:27%;width:100vw;display:flex;justify-content:center;transform:translateY(-50%)}
+.gd.l .mark{left:0}.gd.r .mark{right:0}
+.gd .mark img{height:clamp(54px,9vw,92px);width:auto;mix-blend-mode:multiply;opacity:.92}
+.gd .band{position:absolute;left:0;right:0;top:62%;height:clamp(26px,4vh,40px);background:rgba(255,255,255,.45);box-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(0,0,0,.05)}
 
 .stars{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity 1s;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 25%,#fff,transparent),radial-gradient(1px 1px at 75% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 65% 40%,#fff,transparent),radial-gradient(1px 1px at 20% 45%,#fff,transparent)}
 html.night .stars{opacity:.9}
@@ -477,10 +489,8 @@ background:#efe9df repeating-linear-gradient(35deg,transparent 0 46px,rgba(255,2
 
 <!-- ===================== CARICAMENTO ===================== -->
 <div id="loader" aria-hidden="true">
-  <div class="ld-in">
-    <svg class="ld-roof" viewBox="0 0 120 44"><path d="M4 40 L60 6 L116 40" /></svg>
-    <img src="img/wp/2023/11/cropped-cropped-Logo_Tettirossi_MEDIUM_FULL_Resyled.jpg" alt="">
-  </div>
+  <div class="gd l"><div class="frost"></div><div class="tint"></div><div class="band"></div><div class="mark"><img src="img/wp/2023/11/cropped-cropped-Logo_Tettirossi_MEDIUM_FULL_Resyled.jpg" alt=""></div><div class="fr"></div><span class="handle"></span></div>
+  <div class="gd r"><div class="frost"></div><div class="tint"></div><div class="band"></div><div class="mark"><img src="img/wp/2023/11/cropped-cropped-Logo_Tettirossi_MEDIUM_FULL_Resyled.jpg" alt=""></div><div class="fr"></div><span class="handle"></span></div>
 </div>
 
 <!-- ===================== HEADER ===================== -->
@@ -888,13 +898,17 @@ const reviews = [
 const html = document.documentElement;
 (function boot(){
   const ld = $('#loader'), t0 = performance.now();
+  if (reduce) { ld && ld.remove(); document.body.classList.add('hero-on'); return; }
   let done = false;
   const go = () => {
     if (done) return; done = true;
-    const wait = Math.max(0, 700 - (performance.now() - t0));
+    const wait = Math.max(0, 600 - (performance.now() - t0));
     setTimeout(() => {
-      if (ld) { ld.classList.add('out'); setTimeout(() => ld.remove(), 700); }
-      document.body.classList.add('hero-on');
+      if (!ld) { document.body.classList.add('hero-on'); return; }
+      ld.classList.add('open');
+      setTimeout(() => document.body.classList.add('hero-on'), 750);
+      setTimeout(() => ld.classList.add('gone'), 1350);
+      setTimeout(() => ld.remove(), 2000);
     }, wait);
   };
   const img = new Image();
